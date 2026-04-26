@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DebtMap — Conquer Your Debt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Pro:ital,wght@0,300;0,400;0,500;1,300;1,400&family=JetBrains+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #0a0c0f;
+  --bg1:      #0e1115;
+  --bg2:      #131820;
+  --bg3:      #181f2a;
+  --border:   #1e2835;
+  --border2:  #253040;
+  --text:     #d4c9b0;
+  --text2:    #8a8070;
+  --text3:    #4a4840;
+  --gold:     #c8a84b;
+  --gold2:    #e8c86a;
+  --gold-dim: rgba(200,168,75,0.12);
+  --red:      #c84040;
+  --red-dim:  rgba(200,64,64,0.12);
+  --green:    #4aaa6a;
+  --green-dim:rgba(74,170,106,0.1);
+  --blue:     #4a7aaa;
+  --sky:      #6ab8d8;
+  --amber:    #d88040;
+  --conquered:#1e2a1e;
+  --display:  'Cinzel', serif;
+  --serif:    'Crimson Pro', Georgia, serif;
+  --mono:     'JetBrains Mono', monospace;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:var(--serif);font-size:16px;line-height:1.6;
+  min-height:100vh;overflow-x:hidden;
+}
+
+/* Parchment grid overlay */
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  opacity:0.03;
+  background-image:
+    linear-gradient(rgba(200,168,75,1) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(200,168,75,1) 1px,transparent 1px);
+  background-size:40px 40px;
+}
+
+/* ── Navigation ── */
+nav{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 32px;border-bottom:1px solid var(--border);
+  background:rgba(10,12,15,0.95);backdrop-filter:blur(20px);
+  position:sticky;top:0;z-index:100;
+}
+.nav-logo{
+  font-family:var(--display);font-size:18px;font-weight:700;
+  letter-spacing:0.1em;color:var(--gold);
+  display:flex;align-items:center;gap:10px;
+}
+.nav-logo-icon{font-size:20px}
+.nav-tabs{display:flex;gap:4px}
+.nav-tab{
+  font-family:var(--mono);font-size:10px;font-weight:500;
+  letter-spacing:0.1em;text-transform:uppercase;
+  padding:8px 16px;border:1px solid transparent;
+  background:transparent;color:var(--text2);cursor:pointer;
+  transition:all 0.15s;
+}
+.nav-tab:hover{color:var(--text);border-color:var(--border2)}
+.nav-tab.active{color:var(--gold);border-color:var(--gold);background:var(--gold-dim)}
+
+/* ── Pages ── */
+.page{display:none;position:relative;z-index:1}
+.page.active{display:block}
+.page-inner{max-width:1200px;margin:0 auto;padding:40px 32px 80px}
+
+/* ── Buttons ── */
+.btn{
+  font-family:var(--mono);font-size:11px;font-weight:500;
+  letter-spacing:0.08em;text-transform:uppercase;
+  padding:10px 20px;border:1px solid var(--border2);
+  background:transparent;color:var(--text2);cursor:pointer;
+  transition:all 0.15s;
+}
+.btn:hover{color:var(--text);border-color:var(--text3);background:var(--bg2)}
+.btn-gold{background:var(--gold);border-color:var(--gold);color:#0a0c0f;font-weight:700}
+.btn-gold:hover{background:var(--gold2);border-color:var(--gold2);color:#0a0c0f}
+.btn-red{border-color:var(--red);color:var(--red)}
+.btn-red:hover{background:var(--red-dim)}
+.btn-sm{padding:6px 12px;font-size:10px}
+.btn-icon{width:32px;height:32px;padding:0;display:grid;place-items:center}
+
+/* ── Section headers ── */
+.section-head{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:24px;padding-bottom:16px;
+  border-bottom:1px solid var(--border);
+}
+.section-title{
+  font-family:var(--display);font-size:13px;font-weight:600;
+  letter-spacing:0.15em;text-transform:uppercase;color:var(--gold);
+}
+.section-sub{font-family:var(--mono);font-size:11px;color:var(--text3)}
+
+/* ── Form elements ── */
+.field{display:flex;flex-direction:column;gap:6px}
+.field-label{
+  font-family:var(--mono);font-size:10px;font-weight:500;
+  letter-spacing:0.1em;text-transform:uppercase;color:var(--text3)
+}
+input,select{
+  background:var(--bg2);border:1px solid var(--border2);
+  color:var(--text);font-family:var(--mono);font-size:13px;
+  padding:10px 14px;outline:none;width:100%;
+  transition:border-color 0.15s;appearance:none;
+}
+input:focus,select:focus{border-color:var(--gold)}
+input::placeholder{color:var(--text3)}
+select option{background:var(--bg2)}
+
+/* ══════════════════════════
+   MAP PAGE
+══════════════════════════ */
+.map-header{
+  text-align:center;padding:48px 0 40px;
+  border-bottom:1px solid var(--border);
+  margin-bottom:40px;
+}
+.map-title{
+  font-family:var(--display);font-size:clamp(40px,6vw,80px);
+  letter-spacing:0.05em;color:var(--gold);
+  line-height:1;margin-bottom:8px;
+}
+.map-subtitle{
+  font-family:var(--serif);font-size:17px;font-style:italic;
+  color:var(--text2);margin-bottom:32px;
+}
+
+/* Total debt display */
+.debt-command{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  border:1px solid var(--border);margin-bottom:40px;
+}
+.cmd-stat{
+  padding:24px 20px;border-right:1px solid var(--border);
+  text-align:center;
+}
+.cmd-stat:last-child{border-right:none}
+.cmd-num{
+  font-family:var(--display);font-size:28px;color:var(--gold);
+  line-height:1;margin-bottom:4px;
+}
+.cmd-num.red{color:var(--red)}
+.cmd-num.green{color:var(--green)}
+.cmd-num.amber{color:var(--amber)}
+.cmd-label{font-family:var(--mono);font-size:10px;letter-spacing:0.1em;
+  text-transform:uppercase;color:var(--text3)}
+
+/* Progress bar - the main "map" */
+.conquest-map{
+  margin-bottom:40px;
+  border:1px solid var(--border);
+  overflow:hidden;
+}
+.conquest-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 20px;background:var(--bg2);
+  border-bottom:1px solid var(--border);
+}
+.conquest-title{
+  font-family:var(--display);font-size:12px;letter-spacing:0.15em;
+  text-transform:uppercase;color:var(--gold);
+}
+.conquest-pct{
+  font-family:var(--display);font-size:20px;color:var(--gold2);
+}
+.conquest-terrain{
+  height:64px;position:relative;background:var(--bg1);
+  overflow:hidden;
+}
+.terrain-fill{
+  height:100%;background:linear-gradient(90deg,var(--green),#3a8a55);
+  transition:width 1.2s cubic-bezier(0.22,1,0.36,1);
+  position:relative;
+}
+.terrain-fill::after{
+  content:'▶ CONQUERED';
+  position:absolute;right:-1px;top:50%;transform:translateY(-50%);
+  font-family:var(--mono);font-size:9px;letter-spacing:0.15em;
+  color:rgba(255,255,255,0.4);
+  background:rgba(74,170,106,0.3);
+  padding:4px 10px;
+}
+.terrain-enemy{
+  position:absolute;top:0;right:0;
+  height:100%;display:flex;align-items:center;
+  padding:0 20px;
+  font-family:var(--mono);font-size:10px;color:var(--text3);
+  letter-spacing:0.1em;
+}
+.terrain-markers{
+  display:flex;padding:8px 20px;background:var(--bg2);
+  border-top:1px solid var(--border);gap:0;
+}
+.terrain-marker{
+  flex:1;text-align:center;
+  font-family:var(--mono);font-size:10px;color:var(--text3);
+  padding:4px;border-right:1px solid var(--border);
+}
+.terrain-marker:last-child{border-right:none}
+.terrain-marker .m-pct{color:var(--text2);font-weight:500}
+
+/* Debt territories */
+.territories-grid{
+  display:grid;gap:12px;
+  grid-template-columns:repeat(auto-fill,minmax(340px,1fr));
+  margin-bottom:40px;
+}
+.territory{
+  border:1px solid var(--border);
+  background:var(--bg1);
+  overflow:hidden;
+  transition:border-color 0.2s,transform 0.2s;
+  position:relative;
+}
+.territory:hover{border-color:var(--border2);transform:translateY(-2px)}
+.territory.conquered{
+  border-color:var(--green);opacity:0.7;
+  background:var(--conquered);
+}
+.territory.next-target{border-color:var(--gold)}
+.territory.danger{border-color:var(--red)}
+
+.territory-top{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 18px;border-bottom:1px solid var(--border);
+}
+.territory-name{
+  font-family:var(--display);font-size:14px;font-weight:600;
+  letter-spacing:0.05em;color:var(--text);
+}
+.territory-type{
+  font-family:var(--mono);font-size:9px;letter-spacing:0.1em;
+  text-transform:uppercase;padding:3px 8px;border:1px solid;
+}
+.type-credit{color:var(--red);border-color:var(--red)}
+.type-student{color:var(--sky);border-color:var(--sky)}
+.type-auto{color:var(--amber);border-color:var(--amber)}
+.type-personal{color:var(--blue);border-color:var(--blue)}
+.type-mortgage{color:var(--green);border-color:var(--green)}
+.type-medical{color:#c070c0;border-color:#c070c0}
+.type-other{color:var(--text3);border-color:var(--text3)}
+
+.territory-body{padding:16px 18px}
+.territory-row{
+  display:flex;justify-content:space-between;align-items:baseline;
+  margin-bottom:8px;
+}
+.territory-amount{
+  font-family:var(--display);font-size:24px;color:var(--text);
+  line-height:1;
+}
+.territory-amount.red{color:var(--red)}
+.territory-rate{
+  font-family:var(--mono);font-size:12px;color:var(--amber);
+}
+.territory-rate.high{color:var(--red);font-weight:700}
+
+.territory-bar-wrap{height:6px;background:var(--bg3);margin:12px 0;overflow:hidden}
+.territory-bar{
+  height:100%;
+  transition:width 1s cubic-bezier(0.22,1,0.36,1);
+}
+
+.territory-meta{
+  display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;
+  margin-top:12px;
+}
+.tmeta{text-align:center}
+.tmeta-val{font-family:var(--mono);font-size:12px;color:var(--text2)}
+.tmeta-val.gold{color:var(--gold)}
+.tmeta-val.red{color:var(--red)}
+.tmeta-label{font-family:var(--mono);font-size:9px;color:var(--text3);
+  letter-spacing:0.08em;text-transform:uppercase}
+
+.territory-footer{
+  display:flex;gap:8px;padding:12px 18px;
+  border-top:1px solid var(--border);
+  background:var(--bg2);
+}
+
+.territory-badge{
+  position:absolute;top:12px;right:12px;
+  font-family:var(--mono);font-size:8px;letter-spacing:0.15em;
+  text-transform:uppercase;padding:3px 8px;
+  background:var(--gold);color:var(--bg);font-weight:700;
+}
+.territory-badge.conquered-badge{background:var(--green);color:white}
+
+/* Conquest log */
+.conquest-log{
+  border:1px solid var(--border);background:var(--bg1);
+}
+.log-header{
+  padding:14px 20px;background:var(--bg2);
+  border-bottom:1px solid var(--border);
+  font-family:var(--display);font-size:12px;
+  letter-spacing:0.15em;text-transform:uppercase;color:var(--gold);
+}
+.log-entry{
+  display:flex;align-items:center;gap:16px;
+  padding:12px 20px;border-bottom:1px solid var(--border);
+  font-family:var(--mono);font-size:12px;
+}
+.log-entry:last-child{border-bottom:none}
+.log-dot{
+  width:8px;height:8px;border-radius:50%;flex-shrink:0;
+}
+.log-date{color:var(--text3);min-width:80px}
+.log-text{flex:1;color:var(--text2)}
+.log-amount{font-weight:700}
+.log-amount.green{color:var(--green)}
+.log-amount.red{color:var(--red)}
+.log-empty{
+  padding:32px;text-align:center;
+  font-family:var(--mono);font-size:11px;color:var(--text3)
+}
+
+/* ══════════════════════════
+   STRATEGY PAGE
+══════════════════════════ */
+.strategy-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:20px;
+  margin-bottom:32px;
+}
+.strategy-card{
+  border:1px solid var(--border);background:var(--bg1);
+  padding:28px;cursor:pointer;transition:all 0.2s;
+  position:relative;overflow:hidden;
+}
+.strategy-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+}
+.strategy-card.avalanche::before{background:var(--red)}
+.strategy-card.snowball::before{background:var(--sky)}
+.strategy-card.selected{border-color:var(--gold);background:var(--gold-dim)}
+.strategy-card.selected.avalanche{border-color:var(--red);background:var(--red-dim)}
+.strategy-card.selected.snowball{border-color:var(--sky);background:rgba(106,184,216,0.08)}
+.strategy-card:hover{transform:translateY(-2px)}
+
+.strategy-name{
+  font-family:var(--display);font-size:20px;letter-spacing:0.05em;
+  margin-bottom:8px;
+}
+.strategy-card.avalanche .strategy-name{color:var(--red)}
+.strategy-card.snowball  .strategy-name{color:var(--sky)}
+.strategy-tagline{
+  font-family:var(--serif);font-size:14px;font-style:italic;
+  color:var(--text2);margin-bottom:16px;
+}
+.strategy-how{
+  font-family:var(--mono);font-size:11px;color:var(--text3);
+  line-height:1.8;
+}
+.strategy-badge{
+  position:absolute;top:16px;right:16px;
+  font-family:var(--mono);font-size:9px;letter-spacing:0.1em;
+  text-transform:uppercase;padding:4px 10px;border:1px solid;
+}
+
+.extra-payment-section{
+  border:1px solid var(--border);background:var(--bg1);
+  padding:28px;margin-bottom:32px;
+}
+.extra-label{
+  font-family:var(--display);font-size:18px;letter-spacing:0.05em;
+  color:var(--gold);margin-bottom:4px;
+}
+.extra-sub{
+  font-family:var(--serif);font-size:14px;font-style:italic;
+  color:var(--text2);margin-bottom:20px;
+}
+.extra-row{display:flex;gap:12px;align-items:flex-end}
+.extra-row .field{flex:1}
+.extra-display{
+  font-family:var(--display);font-size:40px;color:var(--gold);
+  text-align:center;margin:8px 0;
+}
+
+/* Timeline comparison */
+.comparison-table{
+  border:1px solid var(--border);overflow:hidden;margin-bottom:32px;
+}
+.comparison-row{
+  display:grid;grid-template-columns:1fr 1fr 1fr 1fr;
+  border-bottom:1px solid var(--border);
+}
+.comparison-row:last-child{border-bottom:none}
+.comparison-row.header{background:var(--bg2)}
+.comparison-cell{
+  padding:14px 18px;border-right:1px solid var(--border);
+  font-family:var(--mono);font-size:12px;
+}
+.comparison-cell:last-child{border-right:none}
+.comparison-cell.header-cell{
+  font-size:10px;letter-spacing:0.1em;text-transform:uppercase;
+  color:var(--text3);
+}
+.comparison-cell.debt-name{color:var(--text);font-weight:500}
+.comparison-cell.highlight-red{color:var(--red)}
+.comparison-cell.highlight-green{color:var(--green)}
+.comparison-cell.highlight-gold{color:var(--gold)}
+
+/* Payoff timeline bars */
+.timeline-section{
+  border:1px solid var(--border);overflow:hidden;margin-bottom:32px;
+}
+.timeline-debt-row{
+  display:flex;align-items:center;gap:16px;
+  padding:14px 20px;border-bottom:1px solid var(--border);
+}
+.timeline-debt-row:last-child{border-bottom:none}
+.timeline-name{min-width:160px;font-family:var(--mono);font-size:12px;color:var(--text2)}
+.timeline-bar-track{flex:1;height:20px;background:var(--bg3);position:relative;overflow:hidden}
+.timeline-bar-fill{
+  height:100%;display:flex;align-items:center;justify-content:flex-end;
+  padding-right:8px;
+  font-family:var(--mono);font-size:9px;letter-spacing:0.05em;
+  white-space:nowrap;transition:width 1s cubic-bezier(0.22,1,0.36,1);
+}
+.timeline-months{
+  min-width:60px;text-align:right;
+  font-family:var(--mono);font-size:11px;color:var(--text3)
+}
+
+/* Interest savings */
+.savings-hero{
+  text-align:center;padding:40px;
+  border:1px solid var(--border);margin-bottom:32px;
+  background:var(--bg1);
+}
+.savings-amount{
+  font-family:var(--display);font-size:clamp(40px,8vw,80px);
+  color:var(--green);line-height:1;margin-bottom:8px;
+}
+.savings-label{
+  font-family:var(--mono);font-size:11px;letter-spacing:0.12em;
+  text-transform:uppercase;color:var(--text3);
+}
+
+/* ══════════════════════════
+   ADD DEBT PAGE
+══════════════════════════ */
+.add-form{
+  display:grid;grid-template-columns:1fr 1fr;gap:20px;
+  max-width:700px;
+}
+.add-form .field.full{grid-column:1/-1}
+.debt-type-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:8px;
+}
+.dtype-btn{
+  padding:10px 8px;border:1px solid var(--border2);
+  background:var(--bg2);color:var(--text2);
+  font-family:var(--mono);font-size:10px;font-weight:500;
+  cursor:pointer;transition:all 0.15s;text-align:center;
+  letter-spacing:0.05em;text-transform:uppercase;
+}
+.dtype-btn:hover{border-color:var(--text3);color:var(--text)}
+.dtype-btn.selected{border-color:var(--gold);color:var(--gold);background:var(--gold-dim)}
+
+.debt-list-admin{display:flex;flex-direction:column;gap:10px}
+.debt-admin-row{
+  display:grid;grid-template-columns:1fr auto auto auto auto;
+  align-items:center;gap:12px;
+  padding:14px 18px;border:1px solid var(--border);
+  background:var(--bg1);
+}
+.dan-name{font-family:var(--mono);font-size:13px;color:var(--text)}
+.dan-amount{font-family:var(--mono);font-size:13px;color:var(--red)}
+.dan-rate{font-family:var(--mono);font-size:12px;color:var(--amber)}
+.dan-payment{font-family:var(--mono);font-size:12px;color:var(--text2)}
+
+/* ── Misc ── */
+.divider{height:1px;background:var(--border);margin:32px 0}
+.empty-state{
+  text-align:center;padding:80px 40px;
+  font-family:var(--serif);font-style:italic;
+  color:var(--text3);font-size:18px;
+  border:1px dashed var(--border2);
+}
+.empty-state strong{color:var(--text2)}
+
+.tooltip{
+  position:relative;display:inline-block;
+  border-bottom:1px dashed var(--text3);cursor:help;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border2)}
+
+/* Animations */
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.fade-in{animation:fadeIn 0.4s ease forwards}
+
+@keyframes conquer{
+  0%{transform:scaleX(0.95) scaleY(0.9);opacity:0}
+  60%{transform:scaleX(1.02) scaleY(1.02)}
+  100%{transform:scale(1);opacity:1}
+}
+.conquered .territory-bar{animation:conquer 0.6s cubic-bezier(0.22,1,0.36,1)}
+
+/* Responsive */
+@media(max-width:768px){
+  .debt-command{grid-template-columns:1fr 1fr}
+  .territories-grid{grid-template-columns:1fr}
+  .strategy-grid{grid-template-columns:1fr}
+  .add-form{grid-template-columns:1fr}
+  .comparison-row{grid-template-columns:1fr 1fr}
+  .page-inner{padding:24px 16px 60px}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">
+    <span class="nav-logo-icon">🗺</span>
+    DebtMap
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showTab('map')">The Map</button>
+    <button class="nav-tab" onclick="showTab('strategy')">Strategy</button>
+    <button class="nav-tab" onclick="showTab('add')">Add Debt</button>
+  </div>
+</nav>
+
+
+<!-- ══════════════════════════
+     MAP TAB
+══════════════════════════ -->
+<div id="tab-map" class="page active">
+<div class="page-inner">
+
+  <div class="map-header fade-in">
+    <div class="map-title" id="mapTitle">YOUR DEBT MAP</div>
+    <div class="map-subtitle" id="mapSubtitle">Add your debts to begin the conquest</div>
+  </div>
+
+  <!-- Command stats -->
+  <div class="debt-command">
+    <div class="cmd-stat">
+      <div class="cmd-num red" id="cmdTotal">$0</div>
+      <div class="cmd-label">Total Debt</div>
+    </div>
+    <div class="cmd-stat">
+      <div class="cmd-num amber" id="cmdMonthly">$0</div>
+      <div class="cmd-label">Monthly Payments</div>
+    </div>
+    <div class="cmd-stat">
+      <div class="cmd-num green" id="cmdPaid">$0</div>
+      <div class="cmd-label">Territory Conquered</div>
+    </div>
+    <div class="cmd-stat">
+      <div class="cmd-num" id="cmdFreeDate" style="font-size:18px;color:var(--sky)">—</div>
+      <div class="cmd-label">Debt-Free Date</div>
+    </div>
+  </div>
+
+  <!-- Conquest terrain -->
+  <div class="conquest-map" id="conquestMap" style="display:none">
+    <div class="conquest-header">
+      <div class="conquest-title">⚔ Conquest Progress</div>
+      <div class="conquest-pct" id="conquestPct">0%</div>
+    </div>
+    <div class="conquest-terrain">
+      <div class="terrain-fill" id="terrainFill" style="width:0%"></div>
+      <div class="terrain-enemy" id="terrainEnemy">$0 Remaining</div>
+    </div>
+    <div class="terrain-markers" id="terrainMarkers"></div>
+  </div>
+
+  <!-- Territories -->
+  <div class="section-head">
+    <div class="section-title">⚑ Debt Territories</div>
+    <button class="btn btn-sm btn-gold" onclick="showTab('add')">+ Add Debt</button>
+  </div>
+  <div class="territories-grid" id="territoriesGrid">
+    <div class="empty-state" style="grid-column:1/-1">
+      No territories yet.<br>
+      <strong>Add your first debt to begin mapping the battlefield.</strong>
+    </div>
+  </div>
+
+  <!-- Conquest log -->
+  <div class="section-head" style="margin-top:40px">
+    <div class="section-title">📜 Conquest Log</div>
+  </div>
+  <div class="conquest-log">
+    <div class="log-header">Recent Activity</div>
+    <div id="conquestLog">
+      <div class="log-empty">No activity yet. Make your first payment to begin the log.</div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+
+<!-- ══════════════════════════
+     STRATEGY TAB
+══════════════════════════ -->
+<div id="tab-strategy" class="page">
+<div class="page-inner">
+
+  <div class="section-head">
+    <div class="section-title">⚔ Battle Strategy</div>
+    <div class="section-sub">Choose your method of conquest</div>
+  </div>
+
+  <!-- Strategy picker -->
+  <div class="strategy-grid">
+    <div class="strategy-card avalanche selected" id="cardAvalanche"
+         onclick="selectStrategy('avalanche')">
+      <div class="strategy-badge" style="color:var(--red);border-color:var(--red)">
+        Mathematically Optimal
+      </div>
+      <div class="strategy-name">Debt Avalanche</div>
+      <div class="strategy-tagline">Attack the highest rate first. Merciless efficiency.</div>
+      <div class="strategy-how">
+        Pay minimums on all debts.<br>
+        Throw every extra dollar at the highest-APR debt.<br>
+        When it falls, cascade to the next highest.<br><br>
+        <span style="color:var(--red)">Saves the most money.</span> Hardest psychologically.
+      </div>
+    </div>
+    <div class="strategy-card snowball" id="cardSnowball"
+         onclick="selectStrategy('snowball')">
+      <div class="strategy-badge" style="color:var(--sky);border-color:var(--sky)">
+        Psychologically Powerful
+      </div>
+      <div class="strategy-name">Debt Snowball</div>
+      <div class="strategy-tagline">Kill the smallest debt first. Build momentum.</div>
+      <div class="strategy-how">
+        Pay minimums on all debts.<br>
+        Throw every extra dollar at the smallest balance.<br>
+        Each payoff fuels the next attack.<br><br>
+        <span style="color:var(--sky)">Fastest early wins.</span> Costs more in interest.
+      </div>
+    </div>
+  </div>
+
+  <!-- Extra payment -->
+  <div class="extra-payment-section">
+    <div class="extra-label">Extra Monthly Payment</div>
+    <div class="extra-sub">How much more can you throw at debt each month?</div>
+    <div class="extra-row">
+      <div class="field">
+        <input type="range" id="extraSlider" min="0" max="2000" step="25" value="200"
+               oninput="updateExtra(this.value)"
+               style="width:100%;accent-color:var(--gold);cursor:pointer;height:4px">
+      </div>
+    </div>
+    <div class="extra-display" id="extraDisplay">$200 / month</div>
+    <div style="display:flex;justify-content:space-between;margin-top:-8px">
+      <span style="font-family:var(--mono);font-size:10px;color:var(--text3)">$0 (minimum only)</span>
+      <span style="font-family:var(--mono);font-size:10px;color:var(--text3)">$2,000</span>
+    </div>
+  </div>
+
+  <!-- Interest savings -->
+  <div class="savings-hero" id="savingsHero">
+    <div class="savings-amount" id="savingsAmount">$0</div>
+    <div class="savings-label">Interest saved vs minimum payments only</div>
+  </div>
+
+  <!-- Timeline comparison -->
+  <div class="section-head">
+    <div class="section-title">📅 Payoff Timeline</div>
+    <div class="section-sub" id="strategyLabel">Avalanche order</div>
+  </div>
+  <div class="timeline-section" id="timelineSection">
+    <div class="log-empty">Add debts to see the payoff timeline.</div>
+  </div>
+
+  <!-- Comparison table -->
+  <div class="section-head" style="margin-top:32px">
+    <div class="section-title">⚖ Debt Breakdown</div>
+  </div>
+  <div class="comparison-table" id="comparisonTable">
+    <div class="comparison-row header">
+      <div class="comparison-cell header-cell">Debt</div>
+      <div class="comparison-cell header-cell">Balance</div>
+      <div class="comparison-cell header-cell">Total Interest</div>
+      <div class="comparison-cell header-cell">Payoff Month</div>
+    </div>
+    <div class="comparison-row">
+      <div class="comparison-cell" colspan="4" style="text-align:center;color:var(--text3);font-family:var(--mono);font-size:11px">
+        Add debts to see breakdown
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+
+<!-- ══════════════════════════
+     ADD DEBT TAB
+══════════════════════════ -->
+<div id="tab-add" class="page">
+<div class="page-inner">
+
+  <div class="section-head">
+    <div class="section-title">⊕ Add Debt Territory</div>
+  </div>
+
+  <div class="add-form">
+    <div class="field full">
+      <div class="field-label">Debt Name</div>
+      <input type="text" id="debtName" placeholder="e.g. Chase Sapphire, Student Loan, Car Note">
+    </div>
+    <div class="field full">
+      <div class="field-label">Debt Type</div>
+      <div class="debt-type-grid" id="debtTypeGrid">
+        <button class="dtype-btn selected" data-type="credit" onclick="selectType(this)">Credit Card</button>
+        <button class="dtype-btn" data-type="student" onclick="selectType(this)">Student Loan</button>
+        <button class="dtype-btn" data-type="auto" onclick="selectType(this)">Auto Loan</button>
+        <button class="dtype-btn" data-type="personal" onclick="selectType(this)">Personal Loan</button>
+        <button class="dtype-btn" data-type="medical" onclick="selectType(this)">Medical</button>
+        <button class="dtype-btn" data-type="mortgage" onclick="selectType(this)">Mortgage</button>
+      </div>
+    </div>
+    <div class="field">
+      <div class="field-label">Current Balance ($)</div>
+      <input type="number" id="debtBalance" placeholder="5000" min="0" step="0.01">
+    </div>
+    <div class="field">
+      <div class="field-label">Interest Rate (APR %)</div>
+      <input type="number" id="debtAPR" placeholder="19.99" min="0" max="100" step="0.01">
+    </div>
+    <div class="field">
+      <div class="field-label">Minimum Monthly Payment ($)</div>
+      <input type="number" id="debtMinPayment" placeholder="150" min="0" step="0.01">
+    </div>
+    <div class="field">
+      <div class="field-label">Amount Already Paid ($) — optional</div>
+      <input type="number" id="debtPaid" placeholder="0" min="0" step="0.01">
+    </div>
+    <div class="field full">
+      <button class="btn btn-gold" style="width:100%;padding:16px;font-size:12px"
+              onclick="addDebt()">⊕ Add This Territory to the Map</button>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="section-head">
+    <div class="section-title">⚑ Current Territories</div>
+    <button class="btn btn-sm btn-red" onclick="clearAllDebts()">Clear All</button>
+  </div>
+  <div id="debtListAdmin">
+    <div class="empty-state">No debts added yet.</div>
+  </div>
+
+  <!-- Demo data -->
+  <div style="margin-top:32px;padding:24px;border:1px dashed var(--border2)">
+    <div style="font-family:var(--mono);font-size:11px;color:var(--text3);margin-bottom:12px;letter-spacing:0.08em;text-transform:uppercase">
+      Quick Start — Load Example Data
+    </div>
+    <button class="btn" onclick="loadDemo()">Load Demo Debts</button>
+    <span style="font-family:var(--mono);font-size:10px;color:var(--text3);margin-left:12px">
+      Credit card, student loan, car loan, personal loan
+    </span>
+  </div>
+
+</div>
+</div>
+
+
+<script>
+// ═══════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════
+let debts = [];
+let selectedStrategy = 'avalanche';
+let extraPayment     = 200;
+let selectedType     = 'credit';
+let log              = [];
+
+const COLORS = {
+  credit:   '#c84040',
+  student:  '#6ab8d8',
+  auto:     '#d88040',
+  personal: '#4a7aaa',
+  medical:  '#c070c0',
+  mortgage: '#4aaa6a',
+  other:    '#6a6860',
+};
+
+const DEMO_DEBTS = [
+  { id:'d1', name:'Chase Freedom Card', type:'credit',   balance:6200,  apr:22.99, minPayment:124,  paid:800,  originalBalance:7000 },
+  { id:'d2', name:'Federal Student Loan', type:'student', balance:18500, apr:5.05,  minPayment:185,  paid:1500, originalBalance:20000 },
+  { id:'d3', name:'Honda Civic Loan',    type:'auto',    balance:9800,  apr:7.9,   minPayment:240,  paid:2200, originalBalance:12000 },
+  { id:'d4', name:'Personal Loan',       type:'personal', balance:3400,  apr:14.5,  minPayment:95,   paid:600,  originalBalance:4000  },
+];
+
+// ═══════════════════════════════════════════════════
+// TABS
+// ═══════════════════════════════════════════════════
+function showTab(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  const tabs = document.querySelectorAll('.nav-tab');
+  const map  = { map:0, strategy:1, add:2 };
+  tabs[map[id]]?.classList.add('active');
+  if (id === 'map')      renderMap();
+  if (id === 'strategy') renderStrategy();
+  if (id === 'add')      renderDebtAdmin();
+  window.scrollTo(0, 0);
+}
+
+// ═══════════════════════════════════════════════════
+// ADD DEBT
+// ═══════════════════════════════════════════════════
+function selectType(btn) {
+  document.querySelectorAll('.dtype-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedType = btn.dataset.type;
+}
+
+function addDebt() {
+  const name       = document.getElementById('debtName').value.trim();
+  const balance    = parseFloat(document.getElementById('debtBalance').value) || 0;
+  const apr        = parseFloat(document.getElementById('debtAPR').value) || 0;
+  const minPayment = parseFloat(document.getElementById('debtMinPayment').value) || 0;
+  const paid       = parseFloat(document.getElementById('debtPaid').value) || 0;
+
+  if (!name) { alert('Enter a name for this debt.'); return; }
+  if (balance <= 0) { alert('Enter a balance greater than 0.'); return; }
+  if (minPayment <= 0) { alert('Enter a minimum monthly payment.'); return; }
+
+  const debt = {
+    id:              'debt_' + Date.now(),
+    name,
+    type:            selectedType,
+    balance,
+    apr,
+    minPayment,
+    paid,
+    originalBalance: balance + paid,
+  };
+  debts.push(debt);
+  saveDebts();
+
+  addLogEntry('territory', `Mapped territory: ${name}`, balance, 'red');
+
+  // Clear form
+  document.getElementById('debtName').value       = '';
+  document.getElementById('debtBalance').value    = '';
+  document.getElementById('debtAPR').value        = '';
+  document.getElementById('debtMinPayment').value = '';
+  document.getElementById('debtPaid').value       = '';
+
+  renderDebtAdmin();
+  showTab('map');
+}
+
+function removeDebt(id) {
+  debts = debts.filter(d => d.id !== id);
+  saveDebts();
+  renderDebtAdmin();
+  renderMap();
+}
+
+function makePayment(id, amount) {
+  const d = debts.find(d => d.id === id);
+  if (!d) return;
+  const payment = amount || parseFloat(prompt(`Payment amount for ${d.name}?`, d.minPayment));
+  if (!payment || payment <= 0) return;
+
+  const actual  = Math.min(payment, d.balance);
+  d.balance    -= actual;
+  d.paid       += actual;
+
+  if (d.balance <= 0.01) {
+    d.balance = 0;
+    addLogEntry('conquer', `⚔ CONQUERED: ${d.name} — Territory secured!`, actual, 'green');
+  } else {
+    addLogEntry('payment', `Payment on ${d.name}`, actual, 'green');
+  }
+
+  saveDebts();
+  renderMap();
+}
+
+function clearAllDebts() {
+  if (!confirm('Remove all debts? This cannot be undone.')) return;
+  debts = []; log = [];
+  saveDebts();
+  renderDebtAdmin();
+  renderMap();
+}
+
+// ═══════════════════════════════════════════════════
+// MAP RENDERING
+// ═══════════════════════════════════════════════════
+function renderMap() {
+  if (!debts.length) {
+    document.getElementById('mapTitle').textContent    = 'YOUR DEBT MAP';
+    document.getElementById('mapSubtitle').textContent = 'Add your debts to begin the conquest';
+    document.getElementById('cmdTotal').textContent    = '$0';
+    document.getElementById('cmdMonthly').textContent  = '$0';
+    document.getElementById('cmdPaid').textContent     = '$0';
+    document.getElementById('cmdFreeDate').textContent = '—';
+    document.getElementById('conquestMap').style.display = 'none';
+    document.getElementById('territoriesGrid').innerHTML =
+      `<div class="empty-state" style="grid-column:1/-1">
+        No territories yet.<br>
+        <strong>Add your first debt to begin mapping the battlefield.</strong>
+       </div>`;
+    return;
+  }
+
+  const totalOriginal  = debts.reduce((a, d) => a + d.originalBalance, 0);
+  const totalCurrent   = debts.reduce((a, d) => a + d.balance, 0);
+  const totalPaid      = debts.reduce((a, d) => a + d.paid, 0);
+  const totalMonthly   = debts.reduce((a, d) => a + d.minPayment, 0);
+  const conquestPct    = totalOriginal > 0 ? (totalPaid / totalOriginal * 100) : 0;
+
+  // Subtitle
+  const conquered = debts.filter(d => d.balance <= 0).length;
+  document.getElementById('mapTitle').textContent = 'YOUR DEBT MAP';
+  document.getElementById('mapSubtitle').textContent =
+    conquered
+      ? `${conquered} territory${conquered>1?'ies':'y'} conquered — ${debts.length - conquered} remain`
+      : `${debts.length} debt territories to conquer`;
+
+  // Stats
+  document.getElementById('cmdTotal').textContent    = fmt(totalCurrent);
+  document.getElementById('cmdMonthly').textContent  = fmt(totalMonthly + extraPayment);
+  document.getElementById('cmdPaid').textContent     = fmt(totalPaid);
+
+  // Free date estimate
+  const months    = estimatePayoffMonths(debts, extraPayment);
+  const freeDate  = new Date();
+  freeDate.setMonth(freeDate.getMonth() + months);
+  document.getElementById('cmdFreeDate').textContent =
+    months > 0 ? freeDate.toLocaleDateString('en-US',{month:'short',year:'numeric'}) : '🏆 DEBT FREE!';
+
+  // Terrain bar
+  document.getElementById('conquestMap').style.display = 'block';
+  setTimeout(() => {
+    document.getElementById('terrainFill').style.width  = conquestPct.toFixed(1) + '%';
+    document.getElementById('terrainEnemy').textContent = fmt(totalCurrent) + ' remaining';
+    document.getElementById('conquestPct').textContent  = conquestPct.toFixed(1) + '%';
+  }, 100);
+
+  // Terrain markers
+  const milestones = [25, 50, 75, 90];
+  document.getElementById('terrainMarkers').innerHTML = milestones.map(m => {
+    const reached = conquestPct >= m;
+    return `<div class="terrain-marker">
+      <div class="m-pct" style="color:${reached?'var(--green)':'var(--text3)'}">${m}%</div>
+    </div>`;
+  }).join('');
+
+  // Territories
+  const nextTarget = getNextTarget();
+  document.getElementById('territoriesGrid').innerHTML = debts.map(d => renderTerritory(d, nextTarget)).join('');
+
+  // Log
+  renderLog();
+}
+
+function renderTerritory(d, nextTargetId) {
+  const pct      = d.originalBalance > 0 ? (d.paid / d.originalBalance * 100) : 0;
+  const isConquered = d.balance <= 0;
+  const isNext   = d.id === nextTargetId;
+  const isDanger = d.apr >= 20 && !isConquered;
+  const color    = COLORS[d.type] || COLORS.other;
+  const interestPerMonth = d.balance * (d.apr / 100 / 12);
+
+  let cls = 'territory';
+  if (isConquered) cls += ' conquered';
+  else if (isNext) cls += ' next-target';
+  else if (isDanger) cls += ' danger';
+
+  const rateClass = d.apr >= 20 ? 'high' : '';
+
+  return `<div class="${cls}">
+    ${isConquered ? '<div class="territory-badge conquered-badge">⚔ CONQUERED</div>' : ''}
+    ${isNext && !isConquered ? '<div class="territory-badge">⚑ NEXT TARGET</div>' : ''}
+    <div class="territory-top">
+      <div class="territory-name">${esc(d.name)}</div>
+      <div class="territory-type type-${d.type}">${d.type}</div>
+    </div>
+    <div class="territory-body">
+      <div class="territory-row">
+        <div class="territory-amount ${isConquered?'':'red'}">${isConquered ? '🏆 PAID' : fmt(d.balance)}</div>
+        <div class="territory-rate ${rateClass}">${d.apr.toFixed(2)}% APR</div>
+      </div>
+      <div class="territory-bar-wrap">
+        <div class="territory-bar" style="width:${pct.toFixed(1)}%;background:${isConquered?'var(--green)':color}"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+        <span style="font-family:var(--mono);font-size:10px;color:var(--text3)">${fmt(d.paid)} paid</span>
+        <span style="font-family:var(--mono);font-size:10px;color:var(--text3)">${pct.toFixed(0)}% cleared</span>
+      </div>
+      <div class="territory-meta">
+        <div class="tmeta">
+          <div class="tmeta-val gold">${fmt(d.minPayment)}</div>
+          <div class="tmeta-label">Min/mo</div>
+        </div>
+        <div class="tmeta">
+          <div class="tmeta-val red">${fmt(interestPerMonth)}</div>
+          <div class="tmeta-label">Interest/mo</div>
+        </div>
+        <div class="tmeta">
+          <div class="tmeta-val">${d.originalBalance > 0 ? fmt(d.originalBalance) : '—'}</div>
+          <div class="tmeta-label">Original</div>
+        </div>
+      </div>
+    </div>
+    ${!isConquered ? `
+    <div class="territory-footer">
+      <button class="btn btn-sm btn-gold" onclick="makePayment('${d.id}')">Make Payment</button>
+      <button class="btn btn-sm" onclick="makePayment('${d.id}',${d.minPayment})">Pay Min (${fmt(d.minPayment)})</button>
+      <button class="btn btn-sm btn-red" onclick="removeDebt('${d.id}')" style="margin-left:auto">✕</button>
+    </div>` : `
+    <div class="territory-footer">
+      <span style="font-family:var(--mono);font-size:11px;color:var(--green)">Territory secured ✓</span>
+      <button class="btn btn-sm btn-red" onclick="removeDebt('${d.id}')" style="margin-left:auto">Remove</button>
+    </div>`}
+  </div>`;
+}
+
+function renderLog() {
+  const el = document.getElementById('conquestLog');
+  if (!log.length) {
+    el.innerHTML = '<div class="log-empty">No activity yet. Make your first payment to begin the log.</div>';
+    return;
+  }
+  el.innerHTML = log.slice(0,20).map(e => `
+    <div class="log-entry">
+      <div class="log-dot" style="background:${e.type==='conquer'?'var(--green)':e.type==='territory'?'var(--red)':'var(--gold)'}"></div>
+      <div class="log-date">${new Date(e.date).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</div>
+      <div class="log-text">${esc(e.text)}</div>
+      <div class="log-amount ${e.colorClass}">${e.amount > 0 ? fmt(e.amount) : ''}</div>
+    </div>
+  `).join('');
+}
+
+function addLogEntry(type, text, amount, colorClass) {
+  log.unshift({ type, text, amount, colorClass, date: new Date().toISOString() });
+  if (log.length > 50) log = log.slice(0, 50);
+  saveDebts();
+}
+
+// ═══════════════════════════════════════════════════
+// STRATEGY
+// ═══════════════════════════════════════════════════
+function selectStrategy(s) {
+  selectedStrategy = s;
+  document.getElementById('cardAvalanche').classList.toggle('selected', s === 'avalanche');
+  document.getElementById('cardSnowball').classList.toggle('selected', s === 'snowball');
+  renderStrategy();
+}
+
+function updateExtra(val) {
+  extraPayment = parseInt(val);
+  document.getElementById('extraDisplay').textContent = '$' + extraPayment + ' / month';
+  renderStrategy();
+}
+
+function renderStrategy() {
+  if (!debts.length) return;
+
+  const active = debts.filter(d => d.balance > 0);
+  if (!active.length) {
+    document.getElementById('savingsAmount').textContent = '🏆 All Conquered!';
+    return;
+  }
+
+  document.getElementById('strategyLabel').textContent =
+    selectedStrategy === 'avalanche' ? 'Highest APR first' : 'Lowest balance first';
+
+  // Calculate with strategy
+  const schedule = calcPayoffSchedule(active, extraPayment, selectedStrategy);
+  const scheduleMin = calcPayoffSchedule(active, 0, selectedStrategy);
+
+  const totalInterest    = schedule.reduce((a, d) => a + d.totalInterest, 0);
+  const totalInterestMin = scheduleMin.reduce((a, d) => a + d.totalInterest, 0);
+  const saved            = totalInterestMin - totalInterest;
+
+  // Savings hero
+  document.getElementById('savingsAmount').textContent =
+    saved > 0 ? '+' + fmt(saved) : fmt(saved);
+
+  // Timeline bars
+  const maxMonths = Math.max(...schedule.map(d => d.months), 1);
+  document.getElementById('timelineSection').innerHTML = schedule.map(d => {
+    const pct   = (d.months / maxMonths * 100).toFixed(1);
+    const color = COLORS[d.type] || COLORS.other;
+    return `<div class="timeline-debt-row">
+      <div class="timeline-name">${esc(d.name)}</div>
+      <div class="timeline-bar-track">
+        <div class="timeline-bar-fill" style="width:${pct}%;background:${color};color:rgba(0,0,0,0.5)">
+          ${d.months > 3 ? d.months + 'mo' : ''}
+        </div>
+      </div>
+      <div class="timeline-months">${d.months}mo</div>
+    </div>`;
+  }).join('');
+
+  // Comparison table
+  document.getElementById('comparisonTable').innerHTML = `
+    <div class="comparison-row header">
+      <div class="comparison-cell header-cell">Debt</div>
+      <div class="comparison-cell header-cell">Balance</div>
+      <div class="comparison-cell header-cell">Total Interest</div>
+      <div class="comparison-cell header-cell">Payoff Month</div>
+    </div>
+    ${schedule.map(d => `
+      <div class="comparison-row">
+        <div class="comparison-cell debt-name">${esc(d.name)}</div>
+        <div class="comparison-cell highlight-red">${fmt(d.balance)}</div>
+        <div class="comparison-cell highlight-amber">${fmt(d.totalInterest)}</div>
+        <div class="comparison-cell highlight-gold">${d.months} months</div>
+      </div>
+    `).join('')}
+    <div class="comparison-row" style="background:var(--bg2)">
+      <div class="comparison-cell" style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--text)">TOTAL</div>
+      <div class="comparison-cell highlight-red">${fmt(active.reduce((a,d)=>a+d.balance,0))}</div>
+      <div class="comparison-cell highlight-amber">${fmt(totalInterest)}</div>
+      <div class="comparison-cell highlight-gold">${Math.max(...schedule.map(d=>d.months))} months</div>
+    </div>
+  `;
+}
+
+// ═══════════════════════════════════════════════════
+// ADMIN
+// ═══════════════════════════════════════════════════
+function renderDebtAdmin() {
+  const el = document.getElementById('debtListAdmin');
+  if (!debts.length) {
+    el.innerHTML = '<div class="empty-state">No debts added yet.</div>';
+    return;
+  }
+  el.innerHTML = '<div class="debt-list-admin">' + debts.map(d => `
+    <div class="debt-admin-row">
+      <div class="dan-name">${esc(d.name)} <span style="font-size:10px;color:var(--text3);text-transform:uppercase">${d.type}</span></div>
+      <div class="dan-amount">${fmt(d.balance)}</div>
+      <div class="dan-rate">${d.apr}% APR</div>
+      <div class="dan-payment">${fmt(d.minPayment)}/mo</div>
+      <button class="btn btn-sm btn-red" onclick="removeDebt('${d.id}')">Remove</button>
+    </div>
+  `).join('') + '</div>';
+}
+
+// ═══════════════════════════════════════════════════
+// MATH ENGINE
+// ═══════════════════════════════════════════════════
+function calcPayoffSchedule(debtList, extra, strategy) {
+  // Deep clone
+  let debtsClone = debtList.map(d => ({...d}));
+
+  // Sort order
+  if (strategy === 'avalanche') {
+    debtsClone.sort((a, b) => b.apr - a.apr);
+  } else {
+    debtsClone.sort((a, b) => a.balance - b.balance);
+  }
+
+  const results    = debtsClone.map(d => ({
+    id:            d.id,
+    name:          d.name,
+    type:          d.type,
+    balance:       d.balance,
+    totalInterest: 0,
+    months:        0,
+    startBalance:  d.balance,
+  }));
+
+  const MAX_MONTHS = 600; // 50 years cap
+  let month = 0;
+
+  while (debtsClone.some(d => d.balance > 0.01) && month < MAX_MONTHS) {
+    month++;
+    let extraLeft = extra;
+
+    for (let i = 0; i < debtsClone.length; i++) {
+      const d = debtsClone[i];
+      if (d.balance <= 0) continue;
+
+      // Accrue interest
+      const monthlyRate = d.apr / 100 / 12;
+      const interest    = d.balance * monthlyRate;
+      results[i].totalInterest += interest;
+
+      // Pay minimum
+      const minPay = Math.min(d.minPayment, d.balance + interest);
+      d.balance   += interest - minPay;
+      d.balance    = Math.max(0, d.balance);
+
+      // Apply extra to first (target) debt only
+      if (i === 0 && extraLeft > 0) {
+        const extra_applied = Math.min(extraLeft, d.balance);
+        d.balance          -= extra_applied;
+        extraLeft          -= extra_applied;
+        d.balance           = Math.max(0, d.balance);
+      }
+
+      // Cascade freed minimum to next target
+      if (d.balance <= 0.01) {
+        d.balance = 0;
+        if (results[i].months === 0) results[i].months = month;
+        // Free up this minimum for next debt
+        if (i + 1 < debtsClone.length) {
+          debtsClone[i + 1].minPayment += d.minPayment;
+        }
+      }
+    }
+  }
+
+  // Fill in months for any remaining
+  results.forEach((r, i) => {
+    if (r.months === 0) r.months = month;
+  });
+
+  return results;
+}
+
+function estimatePayoffMonths(debtList, extra) {
+  const active  = debtList.filter(d => d.balance > 0);
+  if (!active.length) return 0;
+  const schedule = calcPayoffSchedule(active, extra, selectedStrategy);
+  return Math.max(...schedule.map(d => d.months));
+}
+
+function getNextTarget() {
+  const active = debts.filter(d => d.balance > 0);
+  if (!active.length) return null;
+  if (selectedStrategy === 'avalanche') {
+    return active.sort((a,b) => b.apr - a.apr)[0].id;
+  } else {
+    return active.sort((a,b) => a.balance - b.balance)[0].id;
+  }
+}
+
+// ═══════════════════════════════════════════════════
+// DEMO
+// ═══════════════════════════════════════════════════
+function loadDemo() {
+  debts = JSON.parse(JSON.stringify(DEMO_DEBTS));
+  log   = [];
+  addLogEntry('territory', 'Demo data loaded — 4 territories mapped', 0, 'gold');
+  saveDebts();
+  renderDebtAdmin();
+  showTab('map');
+}
+
+// ═══════════════════════════════════════════════════
+// PERSISTENCE
+// ═══════════════════════════════════════════════════
+function saveDebts() {
+  localStorage.setItem('debtmap_debts', JSON.stringify(debts));
+  localStorage.setItem('debtmap_log',   JSON.stringify(log));
+  localStorage.setItem('debtmap_strategy', selectedStrategy);
+  localStorage.setItem('debtmap_extra',    extraPayment);
+}
+
+function loadDebts() {
+  try {
+    debts            = JSON.parse(localStorage.getItem('debtmap_debts') || '[]');
+    log              = JSON.parse(localStorage.getItem('debtmap_log')   || '[]');
+    selectedStrategy = localStorage.getItem('debtmap_strategy') || 'avalanche';
+    extraPayment     = parseInt(localStorage.getItem('debtmap_extra') || '200');
+    document.getElementById('extraSlider').value   = extraPayment;
+    document.getElementById('extraDisplay').textContent = '$' + extraPayment + ' / month';
+    if (selectedStrategy === 'snowball') selectStrategy('snowball');
+  } catch (e) { debts = []; log = []; }
+}
+
+// ═══════════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════════
+function fmt(n) {
+  return '$' + (n || 0).toLocaleString('en-US', {minimumFractionDigits:0, maximumFractionDigits:0});
+}
+function esc(s) {
+  return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ═══════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  loadDebts();
+  renderMap();
+  // Animate terrain bar on load
+  setTimeout(() => renderMap(), 200);
+});
+</script>
+</body>
+</html>
